@@ -1,0 +1,6 @@
+{
+  "name": "Memory Stick — Our Love Letter",
+  "description": "An interactive keepsake love letter featuring a blooming flower reveal, retro CRT memory stick desktop, favorite memories, photo gallery, anniversary countdown, and shared New Year's resolutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

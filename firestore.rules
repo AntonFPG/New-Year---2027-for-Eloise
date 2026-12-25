@@ -1,0 +1,444 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isVerifiedOwner(ownerId) {
+      return isVerified() && request.auth.uid == ownerId;
+    }
+
+    function parentSpaceExists(ownerId) {
+      return exists(/databases/$(database)/documents/spaces/$(ownerId))
+        && get(/databases/$(database)/documents/spaces/$(ownerId)).data.ownerId == request.auth.uid;
+    }
+
+    function isSafeImageUrl(url) {
+      return url is string
+        && url.size() >= 1
+        && url.size() <= 2048
+        && (
+          url.matches('^https://.*$')
+          || url.matches('^http://localhost:[0-9]+/.*$')
+          || url.matches('^/src/assets/images/[a-zA-Z0-9_\\-\\.]+$')
+          || url.matches('^/uploads/[a-zA-Z0-9_\\-\\.]+$')
+        );
+    }
+
+    function isOptionalSafeImageUrl(url) {
+      return url is string && (url.size() == 0 || isSafeImageUrl(url));
+    }
+
+    function isSafeAudioUrl(url) {
+      return url is string
+        && url.size() <= 2048
+        && (
+          url.size() == 0
+          || url.matches('^/uploads/audio_[a-zA-Z0-9_\\-\\.]+\\.(webm|mp4|m4a|mp3|ogg|wav)$')
+        );
+    }
+
+    function isSafeSongMediaUrl(url) {
+      return url is string
+        && url.size() <= 2048
+        && (
+          url.size() == 0
+          || url.matches('^/uploads/song_[a-zA-Z0-9_\\-\\.]+\\.(mp3|m4a|mp4|wav|ogg|webm)$')
+        );
+    }
+
+    function isValidTiktokId(id) {
+      return id is string && (id.size() == 0 || (id.size() >= 15 && id.size() <= 22 && id.matches('^[0-9]{15,22}$')));
+    }
+
+    function isValidYoutubeId(id) {
+      return id is string && (id.size() == 0 || (id.size() == 11 && id.matches('^[a-zA-Z0-9_\\-]{11}$')));
+    }
+
+    // Validation Blueprints
+    function isValidSpace(data, ownerId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'recipientName',
+          'senderName',
+          'letterTitle',
+          'letterBody',
+          'letterSignOff',
+          'anniversaryDate',
+          'weddingYear',
+          'anniversaryNote',
+          'resolutionYear',
+          'songTitle',
+          'songArtist',
+          'songNote',
+          'songAudioUrl',
+          'songTiktokId',
+          'songYoutubeId',
+          'heartClicks',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'recipientName',
+          'senderName',
+          'letterTitle',
+          'letterBody',
+          'letterSignOff',
+          'anniversaryDate',
+          'weddingYear',
+          'anniversaryNote',
+          'resolutionYear',
+          'songTitle',
+          'songArtist',
+          'songNote',
+          'songAudioUrl',
+          'songTiktokId',
+          'songYoutubeId',
+          'heartClicks',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == ownerId
+        && data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 80
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80
+        && data.letterTitle is string && data.letterTitle.size() >= 1 && data.letterTitle.size() <= 120
+        && data.letterBody is string && data.letterBody.size() >= 1 && data.letterBody.size() <= 8000
+        && data.letterSignOff is string && data.letterSignOff.size() >= 1 && data.letterSignOff.size() <= 120
+        && data.anniversaryDate is string && data.anniversaryDate.size() == 10 && data.anniversaryDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.weddingYear is int && data.weddingYear >= 1950 && data.weddingYear <= 2100
+        && data.anniversaryNote is string && data.anniversaryNote.size() <= 400
+        && data.resolutionYear is int && data.resolutionYear >= 2020 && data.resolutionYear <= 2100
+        && data.songTitle is string && data.songTitle.size() >= 1 && data.songTitle.size() <= 120
+        && data.songArtist is string && data.songArtist.size() >= 1 && data.songArtist.size() <= 100
+        && data.songNote is string && data.songNote.size() <= 400
+        && isSafeSongMediaUrl(data.songAudioUrl)
+        && isValidTiktokId(data.songTiktokId)
+        && isValidYoutubeId(data.songYoutubeId)
+        && data.heartClicks is int && data.heartClicks >= 0 && data.heartClicks <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemory(data, ownerId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'dateLabel', 'location', 'category', 'story', 'hearts', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'dateLabel', 'location', 'category', 'story', 'hearts', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == ownerId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40
+        && data.location is string && data.location.size() <= 100
+        && data.category is string && data.category in ['Trips', 'Date Nights', 'Everyday Magic', 'Milestones']
+        && data.story is string && data.story.size() >= 1 && data.story.size() <= 1200
+        && data.hearts is int && data.hearts >= 0 && data.hearts <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPhoto(data, ownerId) {
+      return data.keys().hasAll([
+          'ownerId', 'fileName', 'title', 'caption', 'dateLabel', 'location', 'imageUrl', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'fileName', 'title', 'caption', 'dateLabel', 'location', 'imageUrl', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == ownerId
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 400
+        && data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40
+        && data.location is string && data.location.size() <= 100
+        && isSafeImageUrl(data.imageUrl)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResolution(data, ownerId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'notes', 'category', 'proposedBy', 'completed', 'targetYear', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'notes', 'category', 'proposedBy', 'completed', 'targetYear', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == ownerId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.notes is string && data.notes.size() <= 400
+        && data.category is string && data.category in ['Adventures', 'Home', 'Date Nights', 'Growth']
+        && data.proposedBy is string && data.proposedBy in ['Together', 'Husband', 'Wife']
+        && data.completed is bool
+        && data.targetYear is int && data.targetYear >= 2020 && data.targetYear <= 2100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReason(data, ownerId) {
+      return data.keys().hasAll(['ownerId', 'text', 'hearts', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'text', 'hearts', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == ownerId
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 320
+        && data.hearts is int && data.hearts >= 0 && data.hearts <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVoiceMemo(data, ownerId) {
+      return data.keys().hasAll(['ownerId', 'title', 'dateLabel', 'durationSec', 'note', 'audioUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'dateLabel', 'durationSec', 'note', 'audioUrl', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == ownerId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40
+        && data.durationSec is int && data.durationSec >= 1 && data.durationSec <= 600
+        && data.note is string && data.note.size() <= 320
+        && isSafeAudioUrl(data.audioUrl)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMapPin(data, ownerId) {
+      return data.keys().hasAll(['ownerId', 'placeName', 'dateLabel', 'caption', 'xPercent', 'yPercent', 'photoUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'placeName', 'dateLabel', 'caption', 'xPercent', 'yPercent', 'photoUrl', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == ownerId
+        && data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 100
+        && data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40
+        && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 320
+        && data.xPercent is int && data.xPercent >= 8 && data.xPercent <= 92
+        && data.yPercent is int && data.yPercent >= 10 && data.yPercent <= 88
+        && isOptionalSafeImageUrl(data.photoUrl)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Couple Keepsake Space
+    match /spaces/{ownerId} {
+      allow get: if isOwner(ownerId) && isValidId(ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(ownerId)
+        && isValidId(ownerId)
+        && isValidSpace(incoming(), ownerId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(ownerId)
+        && isValidId(ownerId)
+        && isValidSpace(incoming(), ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit love letter & names
+          incoming().diff(existing()).affectedKeys().hasOnly(['recipientName', 'senderName', 'letterTitle', 'letterBody', 'letterSignOff', 'updatedAt'])
+          ||
+          // Action: Edit anniversary countdown
+          incoming().diff(existing()).affectedKeys().hasOnly(['anniversaryDate', 'weddingYear', 'anniversaryNote', 'updatedAt'])
+          ||
+          // Action: Edit our song
+          incoming().diff(existing()).affectedKeys().hasOnly(['songTitle', 'songArtist', 'songNote', 'songAudioUrl', 'songTiktokId', 'songYoutubeId', 'updatedAt'])
+          ||
+          // Action: Tap heart.exe
+          (incoming().diff(existing()).affectedKeys().hasOnly(['heartClicks', 'updatedAt']) && incoming().heartClicks == existing().heartClicks + 1)
+        );
+
+      allow delete: if isVerifiedOwner(ownerId) && isValidId(ownerId);
+
+      // Subcollection: Favorite Memories
+      match /memories/{memoryId} {
+        allow get: if isOwner(ownerId) && isValidId(ownerId) && isValidId(memoryId) && parentSpaceExists(ownerId);
+        allow list: if isOwner(ownerId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(memoryId)
+          && isValidMemory(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId);
+
+        allow update: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(memoryId)
+          && isValidMemory(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId)
+          && (
+            (incoming().diff(existing()).affectedKeys().hasOnly(['hearts', 'updatedAt']) && incoming().hearts == existing().hearts + 1)
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateLabel', 'location', 'category', 'story', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedOwner(ownerId) && isValidId(ownerId) && isValidId(memoryId) && parentSpaceExists(ownerId);
+      }
+
+      // Subcollection: Photo Gallery
+      match /photos/{photoId} {
+        allow get: if isOwner(ownerId) && isValidId(ownerId) && isValidId(photoId) && parentSpaceExists(ownerId);
+        allow list: if isOwner(ownerId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(photoId)
+          && isValidPhoto(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId);
+
+        allow update: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(photoId)
+          && isValidPhoto(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'caption', 'dateLabel', 'location', 'updatedAt']);
+
+        allow delete: if isVerifiedOwner(ownerId) && isValidId(ownerId) && isValidId(photoId) && parentSpaceExists(ownerId);
+      }
+
+      // Subcollection: New Year's Resolutions & Future Plans
+      match /resolutions/{resolutionId} {
+        allow get: if isOwner(ownerId) && isValidId(ownerId) && isValidId(resolutionId) && parentSpaceExists(ownerId);
+        allow list: if isOwner(ownerId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(resolutionId)
+          && isValidResolution(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId);
+
+        allow update: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(resolutionId)
+          && isValidResolution(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'notes', 'category', 'proposedBy', 'targetYear', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedOwner(ownerId) && isValidId(ownerId) && isValidId(resolutionId) && parentSpaceExists(ownerId);
+      }
+
+      // Subcollection: Reasons I Love You
+      match /reasons/{reasonId} {
+        allow get: if isOwner(ownerId) && isValidId(ownerId) && isValidId(reasonId) && parentSpaceExists(ownerId);
+        allow list: if isOwner(ownerId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(reasonId)
+          && isValidReason(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId);
+
+        allow update: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(reasonId)
+          && isValidReason(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId)
+          && (
+            (incoming().diff(existing()).affectedKeys().hasOnly(['hearts', 'updatedAt']) && incoming().hearts == existing().hearts + 1)
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedOwner(ownerId) && isValidId(ownerId) && isValidId(reasonId) && parentSpaceExists(ownerId);
+      }
+
+      // Subcollection: Voice Memos
+      match /voiceMemos/{memoId} {
+        allow get: if isOwner(ownerId) && isValidId(ownerId) && isValidId(memoId) && parentSpaceExists(ownerId);
+        allow list: if isOwner(ownerId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(memoId)
+          && isValidVoiceMemo(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId);
+
+        allow update: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(memoId)
+          && isValidVoiceMemo(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'note', 'updatedAt']);
+
+        allow delete: if isVerifiedOwner(ownerId) && isValidId(ownerId) && isValidId(memoId) && parentSpaceExists(ownerId);
+      }
+
+      // Subcollection: Memory Map Pins
+      match /mapPins/{pinId} {
+        allow get: if isOwner(ownerId) && isValidId(ownerId) && isValidId(pinId) && parentSpaceExists(ownerId);
+        allow list: if isOwner(ownerId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(pinId)
+          && isValidMapPin(incoming(), ownerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId);
+
+        allow update: if isVerifiedOwner(ownerId)
+          && isValidId(ownerId)
+          && isValidId(pinId)
+          && isValidMapPin(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentSpaceExists(ownerId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['placeName', 'dateLabel', 'caption', 'xPercent', 'yPercent', 'photoUrl', 'updatedAt']);
+
+        allow delete: if isVerifiedOwner(ownerId) && isValidId(ownerId) && isValidId(pinId) && parentSpaceExists(ownerId);
+      }
+    }
+  }
+}

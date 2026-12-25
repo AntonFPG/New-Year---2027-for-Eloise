@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "KeepsakeSpace": {
+      "title": "KeepsakeSpace",
+      "description": "Primary couple love letter, names, anniversary configuration, song card, and heart tap count.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "letterTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "letterBody": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "letterSignOff": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "anniversaryDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "weddingYear": { "type": "number" },
+        "anniversaryNote": { "type": "string", "maxLength": 400 },
+        "resolutionYear": { "type": "number" },
+        "songTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "songArtist": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "songNote": { "type": "string", "maxLength": 400 },
+        "songAudioUrl": { "type": "string", "maxLength": 2048 },
+        "songTiktokId": { "type": "string", "maxLength": 22 },
+        "songYoutubeId": { "type": "string", "maxLength": 11 },
+        "heartClicks": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "recipientName",
+        "senderName",
+        "letterTitle",
+        "letterBody",
+        "letterSignOff",
+        "anniversaryDate",
+        "weddingYear",
+        "anniversaryNote",
+        "resolutionYear",
+        "songTitle",
+        "songArtist",
+        "songNote",
+        "songAudioUrl",
+        "songTiktokId",
+        "songYoutubeId",
+        "heartClicks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemoryEntry": {
+      "title": "MemoryEntry",
+      "description": "A favorite shared memory card stored in the couple's keepsake space.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["Trips", "Date Nights", "Everyday Magic", "Milestones"] },
+        "story": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "hearts": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "dateLabel", "location", "category", "story", "hearts", "createdAt", "updatedAt"]
+    },
+    "PhotoEntry": {
+      "title": "PhotoEntry",
+      "description": "A gallery photograph record referencing a safe image URL.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 100 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fileName", "title", "caption", "dateLabel", "location", "imageUrl", "createdAt", "updatedAt"]
+    },
+    "ResolutionEntry": {
+      "title": "ResolutionEntry",
+      "description": "A shared New Year's resolution and future plan checklist item.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["Adventures", "Home", "Date Nights", "Growth"] },
+        "proposedBy": { "type": "string", "enum": ["Together", "Husband", "Wife"] },
+        "completed": { "type": "boolean" },
+        "targetYear": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "notes", "category", "proposedBy", "completed", "targetYear", "createdAt", "updatedAt"]
+    },
+    "ReasonEntry": {
+      "title": "ReasonEntry",
+      "description": "A short love note card in the Why You Rock deck.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "hearts": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "text", "hearts", "createdAt", "updatedAt"]
+    },
+    "VoiceMemoEntry": {
+      "title": "VoiceMemoEntry",
+      "description": "A recorded or keepsake voice memo entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "durationSec": { "type": "number" },
+        "note": { "type": "string", "maxLength": 320 },
+        "audioUrl": { "type": "string", "maxLength": 2048 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "dateLabel", "durationSec", "note", "audioUrl", "createdAt", "updatedAt"]
+    },
+    "MapPinEntry": {
+      "title": "MapPinEntry",
+      "description": "A special pinned location on the illustrated Memory Map.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "placeName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "xPercent": { "type": "number" },
+        "yPercent": { "type": "number" },
+        "photoUrl": { "type": "string", "maxLength": 2048 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "placeName", "dateLabel", "caption", "xPercent", "yPercent", "photoUrl", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/spaces/{ownerId}": {
+      "schema": { "$ref": "#/entities/KeepsakeSpace" },
+      "description": "Owner-scoped love letter, names, anniversary configuration, song, and heart tap count."
+    },
+    "/spaces/{ownerId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryEntry" },
+      "description": "Subcollection of favorite shared memories."
+    },
+    "/spaces/{ownerId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/PhotoEntry" },
+      "description": "Subcollection of gallery photo entries."
+    },
+    "/spaces/{ownerId}/resolutions/{resolutionId}": {
+      "schema": { "$ref": "#/entities/ResolutionEntry" },
+      "description": "Subcollection of New Year's resolutions and future plans."
+    },
+    "/spaces/{ownerId}/reasons/{reasonId}": {
+      "schema": { "$ref": "#/entities/ReasonEntry" },
+      "description": "Subcollection of short love note cards."
+    },
+    "/spaces/{ownerId}/voiceMemos/{memoId}": {
+      "schema": { "$ref": "#/entities/VoiceMemoEntry" },
+      "description": "Subcollection of recorded voice memos."
+    },
+    "/spaces/{ownerId}/mapPins/{pinId}": {
+      "schema": { "$ref": "#/entities/MapPinEntry" },
+      "description": "Subcollection of Memory Map pinned places."
+    }
+  }
+}

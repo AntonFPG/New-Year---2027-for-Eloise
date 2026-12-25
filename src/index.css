@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #2c2129;
+    background-color: #09090b;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Pastel striped wallpaper backdrop on desktop */
+.desk-striped-wall {
+  background-color: #fceff3;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #fceff3 0px,
+    #fceff3 26px,
+    #f6e0e8 26px,
+    #f6e0e8 52px
+  );
+}
+
+/* Soft peach tabletop surface */
+.desk-wood-surface {
+  background: linear-gradient(180deg, #f3cfb8 0%, #e9bfa4 100%);
+  box-shadow: inset 0 6px 14px rgba(173, 112, 82, 0.14);
+}
+
+/* Tactile pastel retro smartphone chassis (desktop >= 768px; edge-to-edge on mobile) */
+@media (min-width: 768px) {
+  .retro-phone-chassis {
+    background: linear-gradient(160deg, #fbf4eb 0%, #f1e3d3 52%, #e6d3c0 100%);
+    border: 2.5px solid #4a3746;
+    box-shadow:
+      0 26px 64px rgba(74, 55, 70, 0.24),
+      0 6px 16px rgba(74, 55, 70, 0.14),
+      inset 0 2px 4px rgba(255, 255, 255, 0.88),
+      inset 0 -4px 8px rgba(160, 129, 108, 0.28);
+  }
+}
+
+/* Tactile pastel dithered sky + rolling meadow wallpaper for the Phone Home Screen */
+.memory-desktop-bg {
+  background:
+    radial-gradient(circle at 76% 16%, rgba(255, 255, 255, 0.62) 0%, transparent 38%),
+    linear-gradient(180deg, #f7d6e4 0%, #f9e2ec 34%, #fdf4f6 62%, #d9eec6 76%, #9ed35c 100%);
+}
+
+/* Subtle pixel dither overlay on phone sky */
+.pixel-dither-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+/* Warm parchment map texture */
+.memory-map-parchment {
+  background-color: #f6eedc;
+  background-image:
+    linear-gradient(rgba(165, 142, 116, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(165, 142, 116, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Retro tactile card/button chrome */
+.retro-window-frame {
+  border: 1.5px solid #4a3746;
+  box-shadow:
+    3px 3px 0 rgba(74, 55, 70, 0.16),
+    0 10px 24px rgba(74, 55, 70, 0.08);
+}
+
+.retro-button {
+  border: 1.5px solid #4a3746;
+  box-shadow: 2px 2px 0 rgba(74, 55, 70, 0.22);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+.retro-button:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(74, 55, 70, 0.22);
+}
+
+@keyframes floatHeartUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--drift-x, 0px) * 0.25), -24px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift-x, 0px)), -120px) scale(0.85);
+  }
+}
+
+.animate-float-heart {
+  animation: floatHeartUp 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes gentleBob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-gentle-bob {
+  animation: gentleBob 2.8s ease-in-out infinite;
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl-spin {
+  animation: vinylSpin 7s linear infinite;
+}
+
+@keyframes wavePulse {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-wave-bar {
+  animation: wavePulse 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-heart,
+  .animate-gentle-bob,
+  .animate-fade-slide-up,
+  .animate-vinyl-spin,
+  .animate-wave-bar {
+    animation: none !important;
+  }
+}

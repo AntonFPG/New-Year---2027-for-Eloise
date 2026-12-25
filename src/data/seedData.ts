@@ -1,0 +1,236 @@
+import type { KeepsakeBundle } from '../types';
+
+export function createSeedBundle(): KeepsakeBundle {
+  return {
+    space: {
+      recipientName: 'My Love',
+      senderName: 'Your Husband',
+      letterTitle: 'To my favorite person in the whole world,',
+      letterBody: `I couldn't pick just one flower for you, so I made you a whole bouquet — and tucked all of our favorite moments right inside this little phone.
+
+Every ordinary morning with you feels quietly extraordinary: the way you laugh before reaching the punchline of your own stories, how you steal my warmest sweatshirt the second the temperature drops, and the calm, steady way you turn every house we have ever lived in into home.
+
+Open every app to walk our memory map, play our song, listen to my voice note, flip through our snapshots, watch the countdown to our anniversary, and check off our New Year's resolutions together.
+
+Thank you for choosing me, every single day.`,
+      letterSignOff: 'Forever yours,',
+      anniversaryDate: '2021-06-14',
+      weddingYear: 2021,
+      anniversaryNote: 'Dinner by the coast and a handwritten toast to every chapter still ahead of us.',
+      resolutionYear: 2027,
+      songTitle: 'Perfect',
+      songArtist: 'Ed Sheeran',
+      songNote: 'I hear it every time you walk into a room — still my favorite slow-dance melody with you.',
+      songAudioUrl: '',
+      songTiktokId: '',
+      songYoutubeId: '',
+      heartClicks: 24,
+    },
+    memories: [
+      {
+        id: 'mem_coast_sunset',
+        title: 'Golden hour along the coastal ridge',
+        dateLabel: 'September 2024',
+        location: 'Big Sur Coast',
+        category: 'Trips',
+        story:
+          'We missed the planned overlook, pulled off onto a quiet dirt trail instead, and watched the Pacific turn pure copper while sharing lukewarm thermos tea.',
+        hearts: 14,
+      },
+      {
+        id: 'mem_rainy_cafe',
+        title: 'Two hours trapped in a rainy corner café',
+        dateLabel: 'November 2024',
+        location: 'Rue des Rosiers',
+        category: 'Date Nights',
+        story:
+          'A sudden downpour ruined our museum tickets, so we ordered two oat lattes and one flaky croissant and wrote postcards to our future selves.',
+        hearts: 11,
+      },
+      {
+        id: 'mem_midnight_pancakes',
+        title: 'Sunday morning pancakes at 11 PM',
+        dateLabel: 'February 2025',
+        location: 'Our Kitchen',
+        category: 'Everyday Magic',
+        story:
+          'After a long week, we played old jazz records on the counter speaker, burned the very first pancake, and laughed until tears rolled down our cheeks.',
+        hearts: 19,
+      },
+      {
+        id: 'mem_lake_picnic',
+        title: 'Wildflower meadow picnic by the water',
+        dateLabel: 'June 2025',
+        location: 'Willow Lake',
+        category: 'Milestones',
+        story:
+          'For our anniversary afternoon, we spread a linen blanket in the tall grass, read chapters out loud to each other, and stayed until the first fireflies appeared.',
+        hearts: 23,
+      },
+    ],
+    photos: [
+      {
+        id: 'photo_01',
+        fileName: 'photo_01.jpg',
+        title: 'Golden Hour Cliff Walk',
+        caption: 'Walking hand in hand along the headland as the sun dipped straight into the ocean.',
+        dateLabel: 'Sep 18, 2024',
+        location: 'Pacific Coast Trail',
+        imageUrl: '/src/assets/images/photo_sunset_coast_1798176145931.jpg',
+      },
+      {
+        id: 'photo_02',
+        fileName: 'photo_02.jpg',
+        title: 'Rain-Streaked Corner Café',
+        caption: 'Two warm lattes, one croissant, and our handwritten postcard while the rain poured outside.',
+        dateLabel: 'Nov 09, 2024',
+        location: 'Old Quarter Bistro',
+        imageUrl: '/src/assets/images/photo_rainy_cafe_1798176147198.jpg',
+      },
+      {
+        id: 'photo_03',
+        fileName: 'photo_03.jpg',
+        title: 'Anniversary Meadow Picnic',
+        caption: 'Fresh berries, iced berry spritzers, and nowhere else in the world we needed to be.',
+        dateLabel: 'Jun 14, 2025',
+        location: 'Willow Lake',
+        imageUrl: '/src/assets/images/photo_picnic_meadow_1798176150069.jpg',
+      },
+      {
+        id: 'photo_04',
+        fileName: 'photo_04.jpg',
+        title: 'String Lights After the Rain',
+        caption: 'Getting happily lost down glowing cobblestone lanes under one shared umbrella.',
+        dateLabel: 'Oct 03, 2025',
+        location: 'Old Town Lane',
+        imageUrl: '/src/assets/images/photo_city_lanterns_1798176147174.jpg',
+      },
+      {
+        id: 'photo_05',
+        fileName: 'photo_05.jpg',
+        title: 'Stargazing Cabin Porch',
+        caption: 'Hot cocoa, wool blankets, and watching the first winter stars come out above the pines.',
+        dateLabel: 'Dec 19, 2025',
+        location: 'Cedar Ridge Cabin',
+        imageUrl: '/src/assets/images/photo_stargazing_cabin_1798176148186.jpg',
+      },
+    ],
+    resolutions: [
+      {
+        id: 'res_date_night',
+        title: 'Keep one phone-free date night every single week',
+        notes: 'Phones stay in a drawer — whether we dress up for dinner or cook pasta at home.',
+        category: 'Date Nights',
+        proposedBy: 'Together',
+        completed: true,
+        targetYear: 2027,
+      },
+      {
+        id: 'res_coastal_trip',
+        title: 'A picnic by the lake, a long drive with no map, and pancakes at 1am',
+        notes: 'Pack light, bring a film camera, and stop in whichever seaside town looks best.',
+        category: 'Adventures',
+        proposedBy: 'Wife',
+        completed: false,
+        targetYear: 2027,
+      },
+      {
+        id: 'res_herb_garden',
+        title: 'Plant a small rosemary, basil, and flower box on the balcony',
+        notes: 'Fresh herbs for Sunday dinners and morning coffee outside.',
+        category: 'Home',
+        proposedBy: 'Husband',
+        completed: false,
+        targetYear: 2027,
+      },
+      {
+        id: 'res_sunday_walks',
+        title: 'Explore twelve new hiking trails or neighborhood parks together',
+        notes: 'One new trail every month, rain or shine, followed by pastry stops.',
+        category: 'Adventures',
+        proposedBy: 'Together',
+        completed: false,
+        targetYear: 2027,
+      },
+      {
+        id: 'res_book_swap',
+        title: 'Read two books together and discuss them over late-night tea',
+        notes: 'One pick chosen by you, one pick chosen by me.',
+        category: 'Growth',
+        proposedBy: 'Wife',
+        completed: false,
+        targetYear: 2027,
+      },
+    ],
+    reasons: [
+      {
+        id: 'reason_01',
+        text: 'You laugh before the punchline of your own jokes, and it gets me every time.',
+        hearts: 12,
+      },
+      {
+        id: 'reason_02',
+        text: 'You remember the tiny details about the people you love without ever making a fuss about it.',
+        hearts: 9,
+      },
+      {
+        id: 'reason_03',
+        text: 'Even a grocery run on a rainy Tuesday feels like a miniature adventure when you are next to me.',
+        hearts: 15,
+      },
+      {
+        id: 'reason_04',
+        text: 'Your kindness is quiet, steady, and fiercely loyal — I am endlessly proud to be your husband.',
+        hearts: 18,
+      },
+    ],
+    voiceMemos: [
+      {
+        id: 'voice_01',
+        title: 'A little anniversary note for you',
+        dateLabel: 'December 2026',
+        durationSec: 16,
+        note: 'Press play for a gentle keepsake melody, or record your own voice note below anytime.',
+        audioUrl: '',
+      },
+    ],
+    mapPins: [
+      {
+        id: 'pin_coast',
+        placeName: 'Big Sur Headlands',
+        dateLabel: 'Sep 2024',
+        caption: 'Watching the Pacific glow copper along the cliff trail.',
+        xPercent: 22,
+        yPercent: 52,
+        photoUrl: '/src/assets/images/photo_sunset_coast_1798176145931.jpg',
+      },
+      {
+        id: 'pin_lake',
+        placeName: 'Willow Lake Meadow',
+        dateLabel: 'Jun 2025',
+        caption: 'Our sunlit anniversary picnic in the wildflowers.',
+        xPercent: 50,
+        yPercent: 34,
+        photoUrl: '/src/assets/images/photo_picnic_meadow_1798176150069.jpg',
+      },
+      {
+        id: 'pin_cafe',
+        placeName: 'Old Quarter Café',
+        dateLabel: 'Nov 2024',
+        caption: 'Rain-streaked window, two lattes, and our future postcards.',
+        xPercent: 74,
+        yPercent: 48,
+        photoUrl: '/src/assets/images/photo_rainy_cafe_1798176147198.jpg',
+      },
+      {
+        id: 'pin_cabin',
+        placeName: 'Cedar Ridge Cabin',
+        dateLabel: 'Dec 2025',
+        caption: 'Hot cocoa and winter stars from the wooden porch.',
+        xPercent: 60,
+        yPercent: 72,
+        photoUrl: '/src/assets/images/photo_stargazing_cabin_1798176148186.jpg',
+      },
+    ],
+  };
+}
